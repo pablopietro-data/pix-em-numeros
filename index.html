@@ -326,15 +326,26 @@
       y: baseScales.y
     }));
     if (opts.log) {
+      // eixo 1-2-5 por década: mostra todas as séries sem achatar as menores
+      var todos = [];
+      series.forEach(function (s) { todos = todos.concat(s.data); });
+      todos = todos.filter(function (v) { return v > 0; });
+      var vmin = Math.min.apply(null, todos), vmax = Math.max.apply(null, todos);
+      var marcas = [];
+      for (var k = Math.floor(Math.log10(vmin)); k <= Math.ceil(Math.log10(vmax)); k++) {
+        [1, 2, 5].forEach(function (m) {
+          var v = m * Math.pow(10, k);
+          if (v >= vmin * 0.95 && v <= vmax * 1.08) marcas.push(v);
+        });
+      }
       scales.y.type = 'logarithmic';
+      scales.y.min = vmin * 0.9;
+      scales.y.max = vmax * 1.1;
+      scales.y.afterBuildTicks = function (axis) {
+        axis.ticks = marcas.map(function (v) { return { value: v }; });
+      };
       scales.y.ticks = {
-        callback: function (v) {
-          // mostra só 1, 2 e 5 de cada década, para o eixo não ficar poluído
-          var f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
-          var redondo = Math.abs(f - 1) < 1e-6 || Math.abs(f - 2) < 1e-6 || Math.abs(f - 5) < 1e-6;
-          if (!redondo) return '';
-          return (opts.tickFmt === 'int' ? nf0 : nf1).format(v);
-        }
+        callback: function (v) { return (opts.tickFmt === 'int' ? nf0 : nf1).format(v); }
       };
     }
     var ctx = document.getElementById(id).getContext('2d');
