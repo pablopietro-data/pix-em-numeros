@@ -1,0 +1,11 @@
+{
+ "arquivo": "mpv_trimestral.json",
+ "url": "https://olinda.bcb.gov.br/olinda/servico/MPV_DadosAbertos/versao/v1/odata/MeiosdePagamentosTrimestralDA(trimestre=@trimestre)?@trimestre='20201'&$format=json",
+ "fonte": "Banco Central do Brasil - API Olinda (MPV_DadosAbertos v1)",
+ "coletado_em_utc": "2026-12-29T23:18:21Z",
+ "registros": 27,
+ "unidades": {
+  "quantidade": "milhares de transacoes",
+  "valor": "R$ milhoes"
+ }
+}

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pix em Números — uso do Pix desde 2020 e comparativo com cartões, boleto e TED</title>
+<meta name="description" content="Dashboard com dados abertos do Banco Central: transações e valores do Pix mês a mês desde o lançamento, comparados com cartão de crédito, débito, boleto e TED.">
+<style>
+  :root {
+    --bg: #080c11;
+    --bg-soft: #0e141b;
+    --card: #111a23;
+    --card-2: #0c141c;
+    --line: #1d2a36;
+    --text: #e8eef5;
+    --muted: #93a2b1;
+    --pix: #2ee6a8;
+    --credito: #6ea8fe;
+    --debito: #ffb454;
+    --boleto: #c792ea;
+    --ted: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, #10222b 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 22px 70px; }
+  header.hero { padding: 18px 0 30px; border-bottom: 1px solid var(--line); }
+  .tag {
+    display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--pix); border: 1px solid rgba(46,230,168,.35); background: rgba(46,230,168,.07);
+    padding: 5px 10px; border-radius: 999px; font-weight: 600;
+  }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -.02em; }
+  h1 span { color: var(--pix); }
+  .sub { color: var(--muted); font-size: 17px; max-width: 780px; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 .num { color: var(--pix); font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .sec { margin-top: 46px; }
+  .sec p.lead { color: var(--muted); margin: 0 0 18px; max-width: 820px; font-size: 15px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 26px; }
+  .kpi {
+    background: linear-gradient(160deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px;
+  }
+  .kpi .label { color: var(--muted); font-size: 12.5px; min-height: 34px; }
+  .kpi .valor { font-size: 27px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .det { color: var(--muted); font-size: 12px; }
+  .kpi.destaque .valor { color: var(--pix); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 16px 10px; min-width: 0;
+  }
+  .card h3 { font-size: 14.5px; margin: 2px 0 2px; font-weight: 650; }
+  .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+  .chart-box { position: relative; height: 300px; }
+  .chart-box.tall { height: 340px; }
+  .nota { color: var(--muted); font-size: 12px; margin: 6px 2px 6px; }
+  ul.dest { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  ul.dest li {
+    background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid var(--pix);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  ul.dest strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  ul.dest span { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .tabs button {
+    background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .tabs button.on { color: #04231a; background: var(--pix); border-color: var(--pix); font-weight: 650; }
+  .tabela-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; color: var(--text); }
+  thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  .metodo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .metodo > div { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .metodo h4 { margin: 0 0 6px; font-size: 13.5px; }
+  .metodo p, .metodo li { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .metodo ul { margin: 0; padding-left: 18px; }
+  code { background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer a { color: var(--pix); text-decoration: none; }
+  .badge-selo { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="tag">Dados abertos do Banco Central do Brasil</span>
+    <h1>Pix em <span>Números</span></h1>
+    <p class="sub">
+      O que aconteceu com os meios de pagamento no Brasil desde que o Pix entrou em operação,
+      em 16 de novembro de 2020: transações e valores mês a mês, e o comparativo com cartão de
+      crédito, cartão de débito, boleto e TED.
+    </p>
+    <div class="meta">
+      <span>Período: <b id="m-periodo">—</b></span>
+      <span>Última coleta: <b id="m-coleta">—</b></span>
+      <span>Fonte: <b>BCB — Estatísticas de Meios de Pagamentos</b></span>
+      <span class="badge-selo">Sem projeção, sem interpolação: só o número publicado</span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="sec">
+    <h2><span class="num">01</span>O Pix mês a mês</h2>
+    <p class="lead">
+      Novembro de 2020 é um mês parcial, porque o Pix começou a operar no dia 16. A série mensal
+      do BCB cobre Pix, TED, boleto, cheque, DOC e TEC — cartões só aparecem na visão trimestral.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Transações Pix por mês</h3>
+        <p class="hint">Em bilhões de transações liquidadas no SPI</p>
+        <div class="chart-box tall"><canvas id="c-pix-qtd"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Valor movimentado em Pix por mês</h3>
+        <p class="hint">Em R$ trilhões</p>
+        <div class="chart-box tall"><canvas id="c-pix-valor"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">02</span>Pix contra os outros meios</h2>
+    <p class="lead">
+      Toda comparação que envolve cartão é feita em base trimestral, porque é assim que o BCB
+      divulga cartões. O trimestre do Pix nessa visão é a soma dos três meses — a conferência
+      está no fim da página.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Transações por meio de pagamento</h3>
+        <p class="hint">Bilhões de transações por trimestre</p>
+        <div class="chart-box"><canvas id="c-transacoes"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Participação nas transações</h3>
+        <p class="hint">% do total de transações dos meios monitorados</p>
+        <div class="chart-box"><canvas id="c-share"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Valor movimentado por meio</h3>
+        <p class="hint">R$ trilhões por trimestre · escala logarítmica</p>
+        <div class="chart-box"><canvas id="c-valor"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Ticket médio por transação</h3>
+        <p class="hint">Valor dividido pela quantidade, em R$ · escala logarítmica</p>
+        <div class="chart-box"><canvas id="c-ticket"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">03</span>O que os números mostram</h2>
+    <p class="lead">Marcos calculados direto da série, sem arredondamento para cima.</p>
+    <ul class="dest" id="destaques"></ul>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">04</span>Os últimos trimestres em tabela</h2>
+    <p class="lead">Clique para trocar a métrica. Todas as linhas vêm da mesma série trimestral do BCB.</p>
+    <div class="tabs" id="tabs">
+      <button data-metrica="qtd" class="on">Transações (bi)</button>
+      <button data-metrica="valor">Valor (R$ tri)</button>
+      <button data-metrica="share_qtd">Participação (%)</button>
+      <button data-metrica="ticket">Ticket médio (R$)</button>
+    </div>
+    <div class="card tabela-scroll">
+      <table id="tabela">
+        <thead><tr id="th"></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="nota" id="tabela-nota"></p>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">05</span>Metodologia</h2>
+    <div class="metodo">
+      <div>
+        <h4>Fonte</h4>
+        <p>
+          Banco Central do Brasil, conjunto <b>Estatísticas de Meios de Pagamentos</b>, publicado no
+          Portal Brasileiro de Dados Abertos e servido pela API Olinda
+          (<code>MPV_DadosAbertos</code>).
+        </p>
+        <ul>
+          <li><code>MeiosdePagamentosMensalDA</code> — Pix, TED, boleto, cheque, DOC e TEC.</li>
+          <li><code>MeiosdePagamentosTrimestralDA</code> — todos os meios, incluindo cartões.</li>
+        </ul>
+        <p>Os arquivos brutos baixados ficam versionados em <code>data/raw/</code>.</p>
+      </div>
+      <div>
+        <h4>Unidades</h4>
+        <p>
+          O BCB publica quantidade em milhares de transações e valor em R$ milhões. Aqui tudo é
+          convertido para <b>bilhões de transações</b> e <b>R$ trilhões</b> na exibição; a conversão
+          é feita no script, a partir do valor original.
+        </p>
+        <p>Ticket médio = valor total ÷ quantidade de transações, no mesmo trimestre.</p>
+      </div>
+      <div>
+        <h4>Granularidade</h4>
+        <p>
+          Pix, TED, boleto, cheque, DOC e TEC têm divulgação <b>mensal</b>. Cartões de crédito,
+          débito e pré-pago têm divulgação <b>trimestral</b>. Nenhum número mensal é comparado
+          diretamente com cartão: quando o cartão entra, a base é o trimestre.
+        </p>
+      </div>
+      <div>
+        <h4>Conferência dos números</h4>
+        <p>
+          Para cada trimestre com os três meses disponíveis, a soma mensal do Pix foi conferida
+          contra o total trimestral publicado. A diferença é zero (só arredondamento de centavos).
+          A conferência também roda no script, a cada execução.
+        </p>
+        <p id="validacao-nota"></p>
+      </div>
+      <div>
+        <h4>O que não foi feito</h4>
+        <ul>
+          <li>Nenhuma projeção, extrapolação ou preenchimento de lacuna.</li>
+          <li>Nenhum ajuste sazonal.</li>
+          <li>Nenhuma base externa: só as duas séries do BCB.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Reprodutibilidade</h4>
+        <p>
+          <code>python src/fetch.py</code> baixa os dados brutos; <code>python src/analysis.py</code>
+          recalcula as tabelas, os gráficos, o <code>docs/data.json</code> e este dashboard.
+          Rodar de novo com os mesmos dados tem que dar os mesmos números.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Feito por <b>Pablo Pietro</b> · <a href="https://www.linkedin.com/in/pablo-pietro-pcd/">LinkedIn</a> ·
+    <a href="https://github.com/pablopietro-data/pix-em-numeros">código no GitHub</a><br>
+    Dados: Banco Central do Brasil (dados abertos). Este site não é do Banco Central.
+  </footer>
+</div>
+
+<script id="data" type="application/json">__DATA_JSON__</script>
+<script src="assets/chart.umd.min.js"></script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var nf = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+  function fmt(metrica, v) {
+    if (v === null || v === undefined) return '—';
+    if (metrica === 'qtd') return nf.format(v);
+    if (metrica === 'valor') return nf.format(v);
+    if (metrica === 'share_qtd') return nf1.format(v);
+    return nf.format(v);
+  }
+
+  // ---- meta
+  document.getElementById('m-periodo').textContent =
+    D.meta.primeiro_trimestre + ' a ' + D.meta.ultimo_trimestre +
+    ' (mensal até ' + D.meta.ultimo_mes + ')';
+  var coleta = D.meta.coletado_em ? D.meta.coletado_em.slice(0, 10).split('-') : [];
+  document.getElementById('m-coleta').textContent = coleta.length === 3
+    ? coleta[2] + '/' + coleta[1] + '/' + coleta[0] : '—';
+
+  // ---- KPIs
+  var kpis = document.getElementById('kpis');
+  D.kpis.forEach(function (k, i) {
+    var el = document.createElement('div');
+    el.className = 'kpi' + (i < 2 ? ' destaque' : '');
+    el.innerHTML = '<div class="label">' + k.label + '</div>' +
+      '<div class="valor">' + k.valor + '</div>' +
+      '<div class="det">' + k.detalhe + '</div>';
+    kpis.appendChild(el);
+  });
+
+  // ---- destaques
+  var dl = document.getElementById('destaques');
+  D.destaques.forEach(function (d) {
+    var li = document.createElement('li');
+    li.innerHTML = '<strong>' + d.titulo + '</strong><span>' + d.texto + '</span>';
+    dl.appendChild(li);
+  });
+
+  // ---- Chart.js defaults
+  Chart.defaults.color = '#93a2b1';
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+  Chart.defaults.font.size = 11;
+  var grid = { color: 'rgba(255,255,255,.06)' };
+  var baseScales = {
+    x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } },
+    y: { grid: grid, border: { display: false }, ticks: { callback: function (v) { return nf1.format(v); } } }
+  };
+  var legendOpts = { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 14 } };
+  var tooltipOpts = {
+    backgroundColor: 'rgba(8,12,17,.95)', borderColor: '#1d2a36', borderWidth: 1,
+    titleColor: '#e8eef5', bodyColor: '#c9d5e1', padding: 10, displayColors: true, boxPadding: 4
+  };
+
+  function lineChart(id, labels, series, opts) {
+    opts = opts || {};
+    var scales = JSON.parse(JSON.stringify({
+      x: baseScales.x,
+      y: baseScales.y
+    }));
+    if (opts.log) {
+      scales.y.type = 'logarithmic';
+      scales.y.ticks = {
+        callback: function (v) {
+          // mostra só 1, 2 e 5 de cada década, para o eixo não ficar poluído
+          var f = v / Math.pow(10, Math.floor(Math.log10(v) + 1e-9));
+          var redondo = Math.abs(f - 1) < 1e-6 || Math.abs(f - 2) < 1e-6 || Math.abs(f - 5) < 1e-6;
+          if (!redondo) return '';
+          return (opts.tickFmt === 'int' ? nf0 : nf1).format(v);
+        }
+      };
+    }
+    var ctx = document.getElementById(id).getContext('2d');
+    return new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: series.map(function (s) {
+          return {
+            label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color,
+            borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25,
+            fill: !!opts.fill && s.fillIndex === 0,
+            yAxisID: s.axis || 'y'
+          };
+        })
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: series.length > 1 ? legendOpts : { display: false },
+          tooltip: Object.assign({}, tooltipOpts, {
+            callbacks: {
+              label: function (c) { return ' ' + c.dataset.label + ': ' + fmt(opts.metrica || 'qtd', c.parsed.y); }
+            }
+          })
+        },
+        scales: scales
+      }
+    });
+  }
+
+  // ---- gráfico Pix mensal (transações) com preenchimento
+  (function () {
+    var ctx = document.getElementById('c-pix-qtd').getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 320);
+    g.addColorStop(0, 'rgba(46,230,168,.35)');
+    g.addColorStop(1, 'rgba(46,230,168,0)');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: D.mensal.labels,
+        datasets: [{
+          label: 'Pix', data: D.mensal.pix_transacoes_bi,
+          borderColor: '#2ee6a8', backgroundColor: g, borderWidth: 2.4,
+          pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, tooltipOpts, {
+            callbacks: { label: function (c) { return ' ' + nf.format(c.parsed.y) + ' bi de transações'; } }
+          })
+        },
+        scales: baseScales
+      }
+    });
+  })();
+
+  // ---- gráfico Pix mensal (valor)
+  (function () {
+    var ctx = document.getElementById('c-pix-valor').getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 320);
+    g.addColorStop(0, 'rgba(110,168,254,.30)');
+    g.addColorStop(1, 'rgba(110,168,254,0)');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: D.mensal.labels,
+        datasets: [{
+          label: 'Pix', data: D.mensal.pix_valor_tri,
+          borderColor: '#6ea8fe', backgroundColor: g, borderWidth: 2.4,
+          pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, tooltipOpts, {
+            callbacks: { label: function (c) { return ' R$ ' + nf.format(c.parsed.y) + ' tri'; } }
+          })
+        },
+        scales: baseScales
+      }
+    });
+  })();
+
+  // ---- séries trimestrais
+  var tri = D.trimestral;
+  var series = tri.series;
+
+  lineChart('c-transacoes', tri.labels, series.map(function (s) {
+    return { label: s.nome, data: s.qtd, color: s.cor };
+  }), { metrica: 'qtd' });
+
+  lineChart('c-share', tri.labels, series.map(function (s) {
+    return { label: s.nome, data: s.share_qtd, color: s.cor };
+  }), { metrica: 'share_qtd' });
+
+  lineChart('c-valor', tri.labels, series.map(function (s) {
+    return { label: s.nome, data: s.valor, color: s.cor };
+  }), { metrica: 'valor', log: true });
+
+  lineChart('c-ticket', tri.labels, series.map(function (s) {
+    return { label: s.nome, data: s.ticket, color: s.cor };
+  }), { metrica: 'ticket', log: true, tickFmt: 'int' });
+
+  // ---- tabela
+  var T = D.tabela;
+  var CORES = { 'Pix': '#2ee6a8', 'Cartão de crédito': '#6ea8fe', 'Cartão de débito': '#ffb454', 'Boleto': '#c792ea', 'TED': '#ff7b72' };
+  var NOTAS = {
+    qtd: 'Transações por trimestre, em bilhões. Fonte: BCB, série trimestral de meios de pagamento.',
+    valor: 'Valor movimentado por trimestre, em R$ trilhões.',
+    share_qtd: 'Participação (%) no total de transações de todos os meios monitorados pelo BCB no trimestre.',
+    ticket: 'Valor total dividido pela quantidade de transações no trimestre, em R$.'
+  };
+
+  function montaTabela(metrica) {
+    var th = document.getElementById('th');
+    th.innerHTML = '<th>Meio de pagamento</th>' + T.labels.map(function (l) { return '<th>' + l + '</th>'; }).join('');
+    var tb = document.getElementById('tb');
+    tb.innerHTML = '';
+    T.linhas.forEach(function (linha) {
+      var tr = document.createElement('tr');
+      var cor = CORES[linha.nome] || '#93a2b1';
+      var html = '<td><span class="dot" style="background:' + cor + '"></span>' + linha.nome + '</td>';
+      linha[metrica].forEach(function (v) {
+        var txt = metrica === 'share_qtd' ? (v === null ? '—' : nf1.format(v) + '%')
+          : (metrica === 'ticket' ? 'R$ ' + nf.format(v) : nf.format(v));
+        html += '<td>' + txt + '</td>';
+      });
+      tr.innerHTML = html;
+      tb.appendChild(tr);
+    });
+    document.getElementById('tabela-nota').textContent = NOTAS[metrica];
+  }
+  montaTabela('qtd');
+
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (o) { o.classList.remove('on'); });
+      b.classList.add('on');
+      montaTabela(b.getAttribute('data-metrica'));
+    });
+  });
+
+  // ---- nota de validação
+  var v = D.validacao && D.validacao.length ? D.validacao[D.validacao.length - 1] : null;
+  if (v) {
+    document.getElementById('validacao-nota').textContent =
+      'Último trimestre conferido (' + v.trimestre + '): soma dos meses ' +
+      nf.format(v.soma_meses_transacoes_bi) + ' bi × trimestre ' +
+      nf.format(v.trimestre_transacoes_bi) + ' bi — diferença de ' +
+      nf.format(v.diferenca_relativa_pct) + '%.';
+  }
+})();
+</script>
+</body>
+</html>
