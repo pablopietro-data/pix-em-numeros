@@ -3,229 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pix em Números — uso do Pix desde 2020 e comparativo com cartões, boleto e TED</title>
-<meta name="description" content="Dashboard com dados abertos do Banco Central: transações e valores do Pix mês a mês desde o lançamento, comparados com cartão de crédito, débito, boleto e TED.">
+<title>Pix em Números — painel de meios de pagamento</title>
 <style>
-  :root{--ink:#111111;--muted:#6b6b6b;--rule:#e2e2e2;--accent:#0f3d3e;
-        --pix:#0f6b52;--credito:#2f5f9e;--debito:#9a6b12;--boleto:#6a4b93;--ted:#a33a32;}
+  :root{
+    --canvas:#eef1f6; --card:#ffffff; --line:#dde3ec; --ink:#101828; --ink2:#344054;
+    --muted:#667085; --faint:#98a2b3;
+    --pix:#00a06a; --pix-d:#00754e; --blue:#2f6fdb; --amber:#e9a13b;
+    --purple:#7b61ff; --red:#e0574a; --slate:#98a2b3;
+    --up:#0e9f6e; --down:#e0574a;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.04);
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#fff;color:var(--ink)}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6}
-  a{color:var(--accent);text-decoration:none;border-bottom:2px solid rgba(15,61,62,.25)}
-  .wrap{max-width:1140px;margin:0 auto;padding:64px 28px 96px}
-  header.hero{padding:0 0 30px;border-bottom:4px solid var(--ink)}
-  .tag{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;font-weight:700}
-  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,6vw,66px);line-height:1.02;margin:0 0 16px;font-weight:400;letter-spacing:-.02em}
-  h1 span{color:inherit;font-style:italic}
-  .sub{color:#3a3a3a;font-size:19px;max-width:760px;margin:0 0 20px;line-height:1.55}
-  .meta{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-  .meta b{color:var(--ink);font-weight:700}
-  .badge-selo{text-transform:none;letter-spacing:0;font-style:italic}
-  h2{font-family:Georgia,serif;font-size:30px;margin:0 0 10px;font-weight:400;letter-spacing:-.01em}
-  h2 .num{display:block;font-family:-apple-system,"Segoe UI",Arial,sans-serif;font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:6px;font-weight:700}
-  .sec{margin-top:64px;padding-top:26px;border-top:1px solid var(--rule)}
-  .sec p.lead{color:#3a3a3a;margin:0 0 26px;max-width:780px;font-size:17px}
-  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin:34px 0 0}
-  .kpi{background:none;border:0;border-top:3px solid var(--ink);border-radius:0;padding:12px 0 0;grid-column:span 2}
-  .kpi:first-child,.kpi:nth-child(2){grid-column:span 3}
-  .kpi .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-height:0}
-  .kpi .valor{font-family:Georgia,serif;font-size:26px;font-weight:400;margin:6px 0 2px;letter-spacing:-.01em}
-  .kpi:first-child .valor,.kpi:nth-child(2) .valor{font-size:52px;line-height:1;margin:10px 0 6px}
-  .kpi .det{font-size:12px;color:var(--muted)}
-  .kpi.destaque .valor{color:inherit}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px 34px}
-  @media(max-width:900px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi,.kpi:first-child,.kpi:nth-child(2){grid-column:span 1}}
-  .card{background:none;border:0;border-radius:0;padding:0;min-width:0}
-  .card h3{font-family:Georgia,serif;font-size:19px;margin:0 0 2px;font-weight:400}
-  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-  .chart-box{position:relative;height:320px;border-top:1px solid var(--rule);padding-top:14px}
-  .chart-box.tall{height:360px}
-  .nota{color:var(--muted);font-size:12.5px;margin:8px 0}
-  ul.dest{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-  ul.dest li{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0}
-  ul.dest strong{display:block;font-family:Georgia,serif;font-size:17px;font-weight:400;margin-bottom:3px}
-  ul.dest span{color:#3a3a3a;font-size:14px}
-  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
-  .tabs button{background:none;border:1px solid var(--ink);border-radius:0;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--ink);font-family:inherit;text-transform:uppercase;letter-spacing:.06em}
-  .tabs button.on{background:var(--ink);color:#fff;font-weight:600}
-  .tabela-scroll{overflow-x:auto}
-  table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-  th,td{padding:10px 12px 10px 0;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
-  th:first-child,td:first-child{text-align:left}
-  thead th{color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--ink)}
-  tbody tr:hover{background:#fafafa}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-  .metodo{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-  .metodo>div{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0}
-  .metodo h4{margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
-  .metodo p,.metodo li{color:#3a3a3a;font-size:14px;margin:0 0 6px}
-  .metodo ul{margin:0;padding-left:18px}
-  code{background:#f1f1f1;padding:1px 4px;font-size:12.5px}
-  footer{margin-top:70px;padding-top:20px;border-top:4px solid var(--ink);color:var(--muted);font-size:12.5px}
-  footer a{color:var(--accent)}
+  html,body{margin:0;padding:0;background:var(--canvas);color:var(--ink)}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+       font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{max-width:1380px;margin:0 auto;padding:0 22px 34px}
+
+  /* ---------- topo ---------- */
+  .topbar{background:#fff;border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;
+                padding-top:14px;padding-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#00a06a,#00754e);
+        display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .brand h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em}
+  .brand p{margin:1px 0 0;font-size:12px;color:var(--muted)}
+  .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;
+        padding:5px 9px;font-size:11.5px;color:var(--ink2);background:#fff}
+  .chip b{font-weight:600}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--pix)}
+
+  /* ---------- KPIs ---------- */
+  .kpis{display:grid;grid-template-columns:1.35fr 1.35fr 1fr 1fr 1fr;gap:14px;margin-top:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
+       padding:14px 15px 12px;position:relative;overflow:hidden;min-width:0}
+  .kpi .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .kpi .lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+  .tile{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .kpi .val{font-size:27px;font-weight:660;letter-spacing:-.02em;margin-top:8px;line-height:1.1}
+  .kpi.big .val{font-size:31px}
+  .kpi .sub{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .delta{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:11.5px;
+         border-radius:4px;padding:2px 6px}
+  .delta.up{color:var(--up);background:rgba(14,159,110,.1)}
+  .delta.dn{color:var(--down);background:rgba(224,87,74,.1)}
+  .spark{position:absolute;right:10px;bottom:8px;opacity:.9}
+  .kpi.has-spark .sub{max-width:calc(100% - 78px)}
+  .kpi.has-ring .sub{max-width:calc(100% - 56px)}
+  .ring{position:absolute;right:12px;bottom:10px}
+
+  /* ---------- grid ---------- */
+  .row{display:grid;gap:14px;margin-top:14px}
+  .r1{grid-template-columns:1.15fr 1fr}
+  .r2{grid-template-columns:1.6fr 1fr}
+  .r3{grid-template-columns:1.6fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);
+        padding:15px 16px 13px;min-width:0}
+  .card > h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+  .card > .hint{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .card .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--ink2);margin-top:14px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+  /* donuts */
+  .donuts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .donut{position:relative;height:148px}
+  .donut .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+             pointer-events:none;padding-bottom:18px}
+  .donut .ctr b{font-size:23px;font-weight:670;letter-spacing:-.02em}
+  .donut .ctr small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .donut-lab{text-align:center;font-size:12px;color:var(--ink);margin-top:4px;font-weight:650}
+  .donut-note{text-align:center;font-size:10.5px;color:var(--faint);margin-top:1px}
+
+  /* treemap */
+  #treemap{width:100%;height:216px;display:block}
+  #treemap text{font-family:inherit}
+  .tm-l{font-size:11px;font-weight:650;fill:#fff}
+  .tm-nota{margin:6px 0 0;font-size:10.5px;color:var(--faint)}
+  .tm-v{font-size:11px;fill:rgba(255,255,255,.85)}
+
+  /* charts */
+  .chart{position:relative;height:210px}
+  .chart.tall{height:222px}
+
+  /* tabela */
+  table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;padding-left:0}
+  th:last-child,td:last-child{padding-right:0}
+  thead th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+           font-weight:650;border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:0;background:rgba(0,160,106,.055);font-weight:620}
+  tbody tr:last-child td:first-child{font-weight:650}
+
+  /* marcos */
+  ul.marcos{list-style:none;margin:0;padding:0}
+  ul.marcos li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f6}
+  ul.marcos li:last-child{border-bottom:0;padding-bottom:0}
+  ul.marcos .when{font-size:11px;font-weight:650;color:var(--pix-d);font-variant-numeric:tabular-nums;padding-top:1px}
+  ul.marcos .what{font-size:12px;color:var(--ink2);line-height:1.45}
+  ul.marcos .what b{color:var(--ink);font-weight:640}
+
+  footer{margin-top:18px;font-size:11px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+
+  @media(max-width:1080px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .r1,.r2,.r3{grid-template-columns:1fr}
+  }
+  @media(max-width:720px){
+    .topbar .wrap{flex-direction:column;align-items:stretch;gap:10px}
+    .brand h1{font-size:16px}
+    .filters{gap:6px}
+    .chip{font-size:11px}
+  }
+  @media(max-width:640px){
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpis .kpi:last-child{grid-column:span 2}
+    .kpi.big .val{font-size:26px}
+    .kpi.has-spark .sub,.kpi.has-ring .sub{max-width:100%}
+    .spark,.ring{display:none}
+    .donuts{grid-template-columns:1fr}
+    #treemap{height:190px}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header class="hero">
-    <span class="tag">Dados abertos do Banco Central do Brasil</span>
-    <h1>Pix em <span>Números</span></h1>
-    <p class="sub">
-      O que aconteceu com os meios de pagamento no Brasil desde que o Pix entrou em operação,
-      em 16 de novembro de 2020: transações e valores mês a mês, e o comparativo com cartão de
-      crédito, cartão de débito, boleto e TED.
-    </p>
-    <div class="meta">
-      <span>Período: <b id="m-periodo">—</b></span>
-      <span>Última coleta: <b id="m-coleta">—</b></span>
-      <span>Fonte: <b>BCB — Estatísticas de Meios de Pagamentos</b></span>
-      <span class="badge-selo">Sem projeção, sem interpolação: só o número publicado</span>
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Pix em Números</h1>
+        <p>Meios de pagamento no Brasil · dados abertos do Banco Central</p>
+      </div>
     </div>
-  </header>
+    <div class="filters">
+      <span class="chip"><span class="dot"></span><b id="f-periodo">—</b></span>
+      <span class="chip">Coleta <b id="f-coleta">—</b></span>
+      <span class="chip">Sem projeção · só o número publicado</span>
+    </div>
+  </div>
+</div>
 
+<div class="wrap">
   <section class="kpis" id="kpis"></section>
 
-  <section class="sec">
-    <h2><span class="num">01</span>O Pix mês a mês</h2>
-    <p class="lead">
-      Novembro de 2020 é um mês parcial, porque o Pix começou a operar no dia 16. A série mensal
-      do BCB cobre Pix, TED, boleto, cheque, DOC e TEC — cartões só aparecem na visão trimestral.
-    </p>
-    <div class="grid2">
-      <div class="card">
-        <h3>Transações Pix por mês</h3>
-        <p class="hint">Em bilhões de transações liquidadas no SPI</p>
-        <div class="chart-box tall"><canvas id="c-pix-qtd"></canvas></div>
+  <section class="row r1">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Participação de cada meio — 2026Q3</h2>
+          <p class="hint">% do total publicado pelo BCB, em quantidade e em valor</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Valor movimentado em Pix por mês</h3>
-        <p class="hint">Em R$ trilhões</p>
-        <div class="chart-box tall"><canvas id="c-pix-valor"></canvas></div>
+      <div class="donuts">
+        <div>
+          <div class="donut"><canvas id="d-qtd"></canvas>
+            <div class="ctr"><b id="ctr-qtd">—</b><small>do total</small></div>
+          </div>
+          <div class="donut-lab">Transações</div>
+          <div class="donut-note">23,98 bi de 42,18 bi</div>
+        </div>
+        <div>
+          <div class="donut"><canvas id="d-val"></canvas>
+            <div class="ctr"><b id="ctr-val">—</b><small>do total</small></div>
+          </div>
+          <div class="donut-lab">Valor</div>
+          <div class="donut-note">R$ 11,35 tri de R$ 35,59 tri</div>
+        </div>
       </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Composição das transações — 2026Q3</h2>
+          <p class="hint">Área proporcional ao volume em bilhões de transações</p>
+        </div>
+      </div>
+      <svg id="treemap" viewBox="0 0 520 216" preserveAspectRatio="none"></svg>
+      <p class="tm-nota">TED: 0,20 bi — a faixa vermelha à direita, sem espaço para rótulo.</p>
     </div>
   </section>
 
-  <section class="sec">
-    <h2><span class="num">02</span>Pix contra os outros meios</h2>
-    <p class="lead">
-      Toda comparação que envolve cartão é feita em base trimestral, porque é assim que o BCB
-      divulga cartões. O trimestre do Pix nessa visão é a soma dos três meses — a conferência
-      está no fim da página.
-    </p>
-    <div class="grid2">
-      <div class="card">
-        <h3>Transações por meio de pagamento</h3>
-        <p class="hint">Bilhões de transações por trimestre</p>
-        <div class="chart-box"><canvas id="c-transacoes"></canvas></div>
+  <section class="row r2">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Transações Pix por mês</h2>
+          <p class="hint">Bilhões de transações liquidadas no SPI · nov/20 a nov/26</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Participação nas transações</h3>
-        <p class="hint">% do total de transações dos meios monitorados</p>
-        <div class="chart-box"><canvas id="c-share"></canvas></div>
+      <div class="chart tall"><canvas id="c-mensal"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Pix contra os outros meios</h2>
+          <p class="hint">Bilhões de transações por trimestre</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Valor movimentado por meio</h3>
-        <p class="hint">R$ trilhões por trimestre · escala logarítmica</p>
-        <div class="chart-box"><canvas id="c-valor"></canvas></div>
-      </div>
-      <div class="card">
-        <h3>Ticket médio por transação</h3>
-        <p class="hint">Valor dividido pela quantidade, em R$ · escala logarítmica</p>
-        <div class="chart-box"><canvas id="c-ticket"></canvas></div>
-      </div>
+      <div class="chart tall"><canvas id="c-trim"></canvas></div>
     </div>
   </section>
 
-  <section class="sec">
-    <h2><span class="num">03</span>O que os números mostram</h2>
-    <p class="lead">Marcos calculados direto da série, sem arredondamento para cima.</p>
-    <ul class="dest" id="destaques"></ul>
-  </section>
-
-  <section class="sec">
-    <h2><span class="num">04</span>Os últimos trimestres em tabela</h2>
-    <p class="lead">Clique para trocar a métrica. Todas as linhas vêm da mesma série trimestral do BCB.</p>
-    <div class="tabs" id="tabs">
-      <button data-metrica="qtd" class="on">Transações (bi)</button>
-      <button data-metrica="valor">Valor (R$ tri)</button>
-      <button data-metrica="share_qtd">Participação (%)</button>
-      <button data-metrica="ticket">Ticket médio (R$)</button>
-    </div>
-    <div class="card tabela-scroll">
+  <section class="row r3">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Últimos trimestres</h2>
+          <p class="hint">Mesma série trimestral do BCB, sem arredondamento para cima</p>
+        </div>
+      </div>
       <table id="tabela">
-        <thead><tr id="th"></tr></thead>
-        <tbody id="tb"></tbody>
+        <thead>
+          <tr><th>Trimestre</th><th>Transações (bi)</th><th>Valor (R$ tri)</th><th>Participação</th><th>Ticket (R$)</th></tr>
+        </thead>
+        <tbody></tbody>
       </table>
     </div>
-    <p class="nota" id="tabela-nota"></p>
-  </section>
-
-  <section class="sec">
-    <h2><span class="num">05</span>Metodologia</h2>
-    <div class="metodo">
-      <div>
-        <h4>Fonte</h4>
-        <p>
-          Banco Central do Brasil, conjunto <b>Estatísticas de Meios de Pagamentos</b>, publicado no
-          Portal Brasileiro de Dados Abertos e servido pela API Olinda
-          (<code>MPV_DadosAbertos</code>).
-        </p>
-        <ul>
-          <li><code>MeiosdePagamentosMensalDA</code> — Pix, TED, boleto, cheque, DOC e TEC.</li>
-          <li><code>MeiosdePagamentosTrimestralDA</code> — todos os meios, incluindo cartões.</li>
-        </ul>
-        <p>Os arquivos brutos baixados ficam versionados em <code>data/raw/</code>.</p>
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Marcos da série</h2>
+          <p class="hint">Calculados direto dos dados, sem extrapolação</p>
+        </div>
       </div>
-      <div>
-        <h4>Unidades</h4>
-        <p>
-          O BCB publica quantidade em milhares de transações e valor em R$ milhões. Aqui tudo é
-          convertido para <b>bilhões de transações</b> e <b>R$ trilhões</b> na exibição; a conversão
-          é feita no script, a partir do valor original.
-        </p>
-        <p>Ticket médio = valor total ÷ quantidade de transações, no mesmo trimestre.</p>
-      </div>
-      <div>
-        <h4>Granularidade</h4>
-        <p>
-          Pix, TED, boleto, cheque, DOC e TEC têm divulgação <b>mensal</b>. Cartões de crédito,
-          débito e pré-pago têm divulgação <b>trimestral</b>. Nenhum número mensal é comparado
-          diretamente com cartão: quando o cartão entra, a base é o trimestre.
-        </p>
-      </div>
-      <div>
-        <h4>Conferência dos números</h4>
-        <p>
-          Para cada trimestre com os três meses disponíveis, a soma mensal do Pix foi conferida
-          contra o total trimestral publicado. A diferença é zero (só arredondamento de centavos).
-          A conferência também roda no script, a cada execução.
-        </p>
-        <p id="validacao-nota"></p>
-      </div>
-      <div>
-        <h4>O que não foi feito</h4>
-        <ul>
-          <li>Nenhuma projeção, extrapolação ou preenchimento de lacuna.</li>
-          <li>Nenhum ajuste sazonal.</li>
-          <li>Nenhuma base externa: só as duas séries do BCB.</li>
-        </ul>
-      </div>
-      <div>
-        <h4>Reprodutibilidade</h4>
-        <p>
-          <code>python src/fetch.py</code> baixa os dados brutos; <code>python src/analysis.py</code>
-          recalcula as tabelas, os gráficos, o <code>docs/data.json</code> e este dashboard.
-          Rodar de novo com os mesmos dados tem que dar os mesmos números.
-        </p>
-      </div>
+      <ul class="marcos" id="marcos"></ul>
     </div>
   </section>
 
   <footer>
-    Feito por <b>Pablo Pietro</b> · <a href="https://www.linkedin.com/in/pablo-pietro-pcd/">LinkedIn</a> ·
-    <a href="https://github.com/pablopietro-data/pix-em-numeros">código no GitHub</a><br>
-    Dados: Banco Central do Brasil (dados abertos). Este site não é do Banco Central.
+    <span>Pablo Pietro · <a href="https://github.com/pablopietro-data/pix-em-numeros">código e dados no GitHub</a></span>
+    <span>Fonte: Banco Central do Brasil — Estatísticas de Meios de Pagamentos. Este site não é do Banco Central.</span>
   </footer>
 </div>
 
@@ -234,247 +254,266 @@
 <script>
 (function () {
   var D = JSON.parse(document.getElementById('data').textContent);
-  var nf = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  var nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var T = D.trimestral, S = T.series, last = T.labels.length - 1;
+  var nf2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  var nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1});
 
-  function fmt(metrica, v) {
-    if (v === null || v === undefined) return '—';
-    if (metrica === 'qtd') return nf.format(v);
-    if (metrica === 'valor') return nf.format(v);
-    if (metrica === 'share_qtd') return nf1.format(v);
-    return nf.format(v);
+  function serie(nome) { for (var i=0;i<S.length;i++) if (S[i].nome===nome) return S[i]; }
+  var pix = serie('Pix'), cred = serie('Cartão de crédito'), deb = serie('Cartão de débito'),
+      bol = serie('Boleto'), ted = serie('TED');
+  var COR = {'Pix':'#00a06a','Cartão de crédito':'#2f6fdb','Cartão de débito':'#e9a13b',
+             'Boleto':'#7b61ff','TED':'#e0574a'};
+
+  /* ---------- topo ---------- */
+  document.getElementById('f-periodo').textContent = D.meta.primeiro_trimestre + ' – ' + D.meta.ultimo_trimestre;
+  var c = D.meta.coletado_em.slice(0,10).split('-');
+  document.getElementById('f-coleta').textContent = c[2] + '/' + c[1] + '/' + c[0];
+
+  /* ---------- KPIs ---------- */
+  var var_qtd = (pix.qtd[last] / pix.qtd[last-4] - 1) * 100;
+  var var_val = (pix.valor[last] / pix.valor[last-4] - 1) * 100;
+  var pp = pix.share_qtd[last] - pix.share_qtd[last-4];
+
+  var ico = {
+    swap:'<path d="M5 19 19 5M19 5h-6.5M19 5v6.5"/>',
+    money:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/>',
+    pie:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l7.4 4.2"/>',
+    ticket:'<path d="M20.4 13.4 13.4 20.4a2 2 0 0 1-2.8 0L3.6 13.4V3.6h9.8l7 7a2 2 0 0 1 0 2.8z"/><circle cx="7.6" cy="7.6" r="1.6"/>',
+    scale:'<rect x="3" y="5" width="10" height="6" rx="1.6"/><rect x="11" y="13" width="10" height="6" rx="1.6"/>'
+  };
+  function tile(path, color) {
+    return '<div class="tile" style="background:' + color + '1a">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + color +
+      '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg></div>';
+  }
+  function spark(data, color) {
+    var w = 66, h = 24, mn = Math.min.apply(null, data), mx = Math.max.apply(null, data);
+    var pts = data.map(function (v, i) {
+      var x = (i / (data.length - 1)) * w;
+      var y = h - ((v - mn) / (mx - mn || 1)) * (h - 4) - 2;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>';
+  }
+  function ring(pct) {
+    var r = 17, cc = 2 * Math.PI * r, on = cc * pct / 100;
+    return '<svg class="ring" width="46" height="46" viewBox="0 0 46 46">' +
+      '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="#eef1f6" stroke-width="5"/>' +
+      '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="#00a06a" stroke-width="5" ' +
+      'stroke-dasharray="' + on.toFixed(1) + ' ' + cc.toFixed(1) + '" stroke-linecap="round" ' +
+      'transform="rotate(-90 23 23)"/></svg>';
   }
 
-  // ---- meta
-  document.getElementById('m-periodo').textContent =
-    D.meta.primeiro_trimestre + ' a ' + D.meta.ultimo_trimestre +
-    ' (mensal até ' + D.meta.ultimo_mes + ')';
-  var coleta = D.meta.coletado_em ? D.meta.coletado_em.slice(0, 10).split('-') : [];
-  document.getElementById('m-coleta').textContent = coleta.length === 3
-    ? coleta[2] + '/' + coleta[1] + '/' + coleta[0] : '—';
+  var kpis = [
+    {lab:'Transações Pix em 2026Q3', val:'23,98 bi', tile:tile(ico.swap,'#00a06a'), big:true,
+     sub:'<span class="delta up">▲ ' + nf1.format(var_qtd) + '%</span> vs 2025Q3', spark:spark(pix.qtd.slice(-9),'#00a06a')},
+    {lab:'Valor movimentado em Pix', val:'R$ 11,35 tri', tile:tile(ico.money,'#2f6fdb'), big:true,
+     sub:'<span class="delta up">▲ ' + nf1.format(var_val) + '%</span> vs 2025Q3', spark:spark(pix.valor.slice(-9),'#2f6fdb')},
+    {lab:'Pix nas transações', val:'56,9%', tile:tile(ico.pie,'#7b61ff'),
+     sub:'<span class="delta up">▲ ' + nf1.format(pp) + ' p.p.</span> em um ano', ring:ring(pix.share_qtd[last])},
+    {lab:'Ticket médio do Pix', val:'R$ 473,16', tile:tile(ico.ticket,'#e9a13b'),
+     sub:'crédito R$ 139,87 · débito R$ 57,05'},
+    {lab:'Pix por transação de cartão', val:'2,4x', tile:tile(ico.scale,'#e0574a'),
+     sub:'crédito + débito somados'}
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(function (k) {
+    return '<div class="kpi' + (k.big ? ' big' : '') + (k.spark ? ' has-spark' : '') +
+      (k.ring ? ' has-ring' : '') + '">' +
+      '<div class="top"><div class="lab">' + k.lab + '</div>' + k.tile + '</div>' +
+      '<div class="val num">' + k.val + '</div>' +
+      '<div class="sub">' + k.sub + '</div>' + (k.spark || '') + (k.ring || '') + '</div>';
+  }).join('');
 
-  // ---- KPIs
-  var kpis = document.getElementById('kpis');
-  D.kpis.forEach(function (k, i) {
-    var el = document.createElement('div');
-    el.className = 'kpi' + (i < 2 ? ' destaque' : '');
-    el.innerHTML = '<div class="label">' + k.label + '</div>' +
-      '<div class="valor">' + k.valor + '</div>' +
-      '<div class="det">' + k.detalhe + '</div>';
-    kpis.appendChild(el);
-  });
-
-  // ---- destaques
-  var dl = document.getElementById('destaques');
-  D.destaques.forEach(function (d) {
-    var li = document.createElement('li');
-    li.innerHTML = '<strong>' + d.titulo + '</strong><span>' + d.texto + '</span>';
-    dl.appendChild(li);
-  });
-
-  // ---- Chart.js defaults
-  Chart.defaults.color = '#5c5c5c';
-  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+  /* ---------- donuts ---------- */
+  Chart.defaults.font.family = '"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif';
   Chart.defaults.font.size = 11;
-  var grid = { color: '#e6e6e6' };
-  var baseScales = {
-    x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } },
-    y: { grid: grid, border: { display: false }, ticks: { callback: function (v) { return nf1.format(v); } } }
-  };
-  var legendOpts = { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 14 } };
-  var tooltipOpts = {
-    backgroundColor: '#ffffff', borderColor: '#cfcfcf', borderWidth: 1,
-    titleColor: '#1c1c1c', bodyColor: '#5c5c5c', padding: 10, displayColors: true, boxPadding: 4
-  };
+  Chart.defaults.color = '#667085';
 
-  function lineChart(id, labels, series, opts) {
-    opts = opts || {};
-    var scales = JSON.parse(JSON.stringify({
-      x: baseScales.x,
-      y: baseScales.y
-    }));
-    if (opts.log) {
-      // eixo 1-2-5 por década: mostra todas as séries sem achatar as menores
-      var todos = [];
-      series.forEach(function (s) { todos = todos.concat(s.data); });
-      todos = todos.filter(function (v) { return v > 0; });
-      var vmin = Math.min.apply(null, todos), vmax = Math.max.apply(null, todos);
-      var marcas = [];
-      for (var k = Math.floor(Math.log10(vmin)); k <= Math.ceil(Math.log10(vmax)); k++) {
-        [1, 2, 5].forEach(function (m) {
-          var v = m * Math.pow(10, k);
-          if (v >= vmin * 0.95 && v <= vmax * 1.08) marcas.push(v);
-        });
-      }
-      scales.y.type = 'logarithmic';
-      scales.y.min = vmin * 0.9;
-      scales.y.max = vmax * 1.1;
-      scales.y.afterBuildTicks = function (axis) {
-        axis.ticks = marcas.map(function (v) { return { value: v }; });
-      };
-      scales.y.ticks = {
-        callback: function (v) { return (opts.tickFmt === 'int' ? nf0 : nf1).format(v); }
-      };
+  var ordem = ['Pix','Cartão de crédito','Cartão de débito','Boleto','TED'];
+  function fatias(campo) {
+    var soma = 0;
+    ordem.forEach(function (n) { soma += serie(n)[campo][last]; });
+    var out = ordem.map(function (n) {
+      return {nome:n, v:serie(n)[campo][last], cor:COR[n]};
+    });
+    var resto = Math.max(0, 100 - soma);
+    if (resto > 0.05) out.push({nome:'Demais meios', v:resto, cor:'#cfd6e2'});
+    return out;
+  }
+  function donut(id, campo) {
+    var f = fatias(campo);
+    new Chart(document.getElementById(id), {
+      type:'doughnut',
+      data:{labels:f.map(function(d){return d.nome;}),
+            datasets:[{data:f.map(function(d){return d.v;}), backgroundColor:f.map(function(d){return d.cor;}),
+                       borderColor:'#fff', borderWidth:2, hoverOffset:3}]},
+      options:{responsive:true, maintainAspectRatio:false, cutout:'66%',
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:function (ctx) {
+            return ' ' + ctx.label + ': ' + nf1.format(ctx.parsed) + '%';
+          }}}}}
+    });
+  }
+  donut('d-qtd','share_qtd');
+  donut('d-val','share_valor');
+  document.getElementById('ctr-qtd').textContent = nf1.format(pix.share_qtd[last]) + '%';
+  document.getElementById('ctr-val').textContent = nf1.format(pix.share_valor[last]) + '%';
+  document.getElementById('legend').innerHTML = ordem.concat(['Demais meios']).map(function (n) {
+    return '<span><i style="background:' + (COR[n] || '#cfd6e2') + '"></i>' + n + '</span>';
+  }).join('');
+
+  /* ---------- treemap ---------- */
+  (function treemap() {
+    var itens = ordem.map(function (n) {
+      return {nome:n, v:serie(n).qtd[last], cor:COR[n]};
+    });
+    var somaQ = itens.reduce(function (a, b) { return a + b.v; }, 0);
+    var resto = T.total_transacoes_bi[last] - somaQ;
+    if (resto > 0.05) itens.push({nome:'Demais meios', v:resto, cor:'#cfd6e2', claro:true});
+    itens.sort(function (a, b) { return b.v - a.v; });
+    var svgEl = document.getElementById('treemap');
+    var box = svgEl.getBoundingClientRect();
+    var W = Math.round(box.width) || 520, H = Math.round(box.height) || 216, GAP = 3;
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var total = itens.reduce(function (a, b) { return a + b.v; }, 0);
+    var esc = (W * H) / total;
+    var areas = itens.map(function (d) { return {d:d, a:d.v * esc}; });
+
+    function pior(linha, lado) {
+      var s = 0, mx = 0, mn = Infinity;
+      linha.forEach(function (r) { s += r.a; if (r.a > mx) mx = r.a; if (r.a < mn) mn = r.a; });
+      return Math.max((lado * lado * mx) / (s * s), (s * s) / (lado * lado * mn));
     }
-    var ctx = document.getElementById(id).getContext('2d');
-    return new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: labels,
-        datasets: series.map(function (s) {
-          return {
-            label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color,
-            borderWidth: 2.2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25,
-            fill: !!opts.fill && s.fillIndex === 0,
-            yAxisID: s.axis || 'y'
-          };
-        })
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: series.length > 1 ? legendOpts : { display: false },
-          tooltip: Object.assign({}, tooltipOpts, {
-            callbacks: {
-              label: function (c) { return ' ' + c.dataset.label + ': ' + fmt(opts.metrica || 'qtd', c.parsed.y); }
-            }
-          })
-        },
-        scales: scales
+    var out = [];
+    function lay(vals, x, y, w, h) {
+      if (!vals.length) return;
+      if (vals.length === 1) { out.push({d:vals[0].d, x:x, y:y, w:w, h:h}); return; }
+      var lado = Math.min(w, h), linha = [vals[0]], i = 1;
+      while (i < vals.length && pior(linha.concat([vals[i]]), lado) <= pior(linha, lado)) {
+        linha.push(vals[i]); i++;
       }
-    });
-  }
+      var soma = linha.reduce(function (a, b) { return a + b.a; }, 0);
+      if (w <= h) {
+        var rh = soma / w, cy = y;
+        linha.forEach(function (r) {
+          var rw = r.a / rh;
+          out.push({d:r.d, x:x, y:cy, w:rw, h:rh});
+          cy += rw;
+        });
+        lay(vals.slice(linha.length), x, y + rh, w, h - rh);
+      } else {
+        var rw2 = soma / h, cx = x;
+        linha.forEach(function (r) {
+          var rh2 = r.a / rw2;
+          out.push({d:r.d, x:cx, y:y, w:rw2, h:rh2});
+          cx += rh2;
+        });
+        lay(vals.slice(linha.length), x + rw2, y, w - rw2, h);
+      }
+    }
+    lay(areas, 0, 0, W, H);
 
-  // ---- gráfico Pix mensal (transações) com preenchimento
-  (function () {
-    var ctx = document.getElementById('c-pix-qtd').getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, 0, 320);
-    g.addColorStop(0, 'rgba(15,107,82,.20)');
-    g.addColorStop(1, 'rgba(46,230,168,0)');
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: D.mensal.labels,
-        datasets: [{
-          label: 'Pix', data: D.mensal.pix_transacoes_bi,
-          borderColor: '#0f6b52', backgroundColor: g, borderWidth: 2.4,
-          pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: Object.assign({}, tooltipOpts, {
-            callbacks: { label: function (c) { return ' ' + nf.format(c.parsed.y) + ' bi de transações'; } }
-          })
-        },
-        scales: baseScales
+    var CURTO = {'Pix':'Pix','Cartão de crédito':'Crédito','Cartão de débito':'Débito',
+                 'Boleto':'Boleto','TED':'TED','Demais meios':'Demais meios'};
+    var html = '';
+    out.forEach(function (r) {
+      var x = r.x + GAP / 2, y = r.y + GAP / 2, w = Math.max(0, r.w - GAP), h = Math.max(0, r.h - GAP);
+      html += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) +
+              '" height="' + h.toFixed(1) + '" rx="3" fill="' + r.d.cor + '"/>';
+      var claro = !!r.d.claro;
+      var nome = CURTO[r.d.nome] || r.d.nome;
+      var corT = claro ? '#475467' : '#ffffff';
+      var corV = claro ? '#667085' : 'rgba(255,255,255,.86)';
+      var cabe = w >= nome.length * 6.3 + 14;
+      if (cabe && h > 22) {
+        html += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 17).toFixed(1) +
+                '" fill="' + corT + '" font-size="11.5" font-weight="650">' + nome + '</text>';
+        if (h > 40) {
+          html += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 33).toFixed(1) +
+                  '" fill="' + corV + '" font-size="11">' + nf2.format(r.d.v) + ' bi</text>';
+        }
+      } else if (h > 22) {
+        html += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2).toFixed(1) +
+                '" fill="' + corT + '" font-size="10.5" font-weight="650" text-anchor="middle">' +
+                (CURTO[r.d.nome] || r.d.nome) + '</text>';
       }
     });
+    svgEl.innerHTML = html;
   })();
 
-  // ---- gráfico Pix mensal (valor)
-  (function () {
-    var ctx = document.getElementById('c-pix-valor').getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, 0, 320);
-    g.addColorStop(0, 'rgba(47,95,158,.18)');
-    g.addColorStop(1, 'rgba(110,168,254,0)');
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: D.mensal.labels,
-        datasets: [{
-          label: 'Pix', data: D.mensal.pix_valor_tri,
-          borderColor: '#2f5f9e', backgroundColor: g, borderWidth: 2.4,
-          pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: Object.assign({}, tooltipOpts, {
-            callbacks: { label: function (c) { return ' R$ ' + nf.format(c.parsed.y) + ' tri'; } }
-          })
-        },
-        scales: baseScales
-      }
-    });
-  })();
-
-  // ---- séries trimestrais
-  var tri = D.trimestral;
-  var series = tri.series;
-
-  lineChart('c-transacoes', tri.labels, series.map(function (s) {
-    return { label: s.nome, data: s.qtd, color: s.cor };
-  }), { metrica: 'qtd' });
-
-  lineChart('c-share', tri.labels, series.map(function (s) {
-    return { label: s.nome, data: s.share_qtd, color: s.cor };
-  }), { metrica: 'share_qtd' });
-
-  lineChart('c-valor', tri.labels, series.map(function (s) {
-    return { label: s.nome, data: s.valor, color: s.cor };
-  }), { metrica: 'valor', log: true });
-
-  lineChart('c-ticket', tri.labels, series.map(function (s) {
-    return { label: s.nome, data: s.ticket, color: s.cor };
-  }), { metrica: 'ticket', log: true, tickFmt: 'int' });
-
-  // ---- tabela
-  var T = D.tabela;
-  var CORES = { 'Pix': '#0f6b52', 'Cartão de crédito': '#2f5f9e', 'Cartão de débito': '#9a6b12', 'Boleto': '#6a4b93', 'TED': '#a33a32' };
-  var NOTAS = {
-    qtd: 'Transações por trimestre, em bilhões. Fonte: BCB, série trimestral de meios de pagamento.',
-    valor: 'Valor movimentado por trimestre, em R$ trilhões.',
-    share_qtd: 'Participação (%) no total de transações de todos os meios monitorados pelo BCB no trimestre.',
-    ticket: 'Valor total dividido pela quantidade de transações no trimestre, em R$.'
-  };
-
-  function montaTabela(metrica) {
-    var th = document.getElementById('th');
-    th.innerHTML = '<th>Meio de pagamento</th>' + T.labels.map(function (l) { return '<th>' + l + '</th>'; }).join('');
-    var tb = document.getElementById('tb');
-    tb.innerHTML = '';
-    T.linhas.forEach(function (linha) {
-      var tr = document.createElement('tr');
-      var cor = CORES[linha.nome] || '#5c5c5c';
-      var html = '<td><span class="dot" style="background:' + cor + '"></span>' + linha.nome + '</td>';
-      linha[metrica].forEach(function (v) {
-        var txt = metrica === 'share_qtd' ? (v === null ? '—' : nf1.format(v) + '%')
-          : (metrica === 'ticket' ? 'R$ ' + nf.format(v) : nf.format(v));
-        html += '<td>' + txt + '</td>';
-      });
-      tr.innerHTML = html;
-      tb.appendChild(tr);
-    });
-    document.getElementById('tabela-nota').textContent = NOTAS[metrica];
-  }
-  montaTabela('qtd');
-
-  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
-    b.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (o) { o.classList.remove('on'); });
-      b.classList.add('on');
-      montaTabela(b.getAttribute('data-metrica'));
-    });
+  /* ---------- gráfico mensal ---------- */
+  var ctxM = document.getElementById('c-mensal').getContext('2d');
+  var grad = ctxM.createLinearGradient(0, 0, 0, 220);
+  grad.addColorStop(0, 'rgba(0,160,106,.28)');
+  grad.addColorStop(1, 'rgba(0,160,106,.02)');
+  new Chart(ctxM, {
+    type:'line',
+    data:{labels:D.mensal.labels,
+      datasets:[{label:'Transações Pix', data:D.mensal.pix_transacoes_bi, borderColor:'#00a06a',
+        backgroundColor:grad, borderWidth:2.2, fill:true, pointRadius:0, pointHoverRadius:4, tension:.25}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#fff', borderColor:'#dde3ec', borderWidth:1, titleColor:'#101828',
+          bodyColor:'#344054', padding:9, displayColors:false,
+          callbacks:{label:function (c) { return nf2.format(c.parsed.y) + ' bi de transações'; }}}},
+      scales:{
+        x:{grid:{display:false}, border:{display:false},
+           ticks:{maxTicksLimit:12, maxRotation:0, color:'#98a2b3'}},
+        y:{grid:{color:'#eef1f6'}, border:{display:false}, beginAtZero:true,
+           ticks:{color:'#98a2b3', callback:function (v) { return nf1.format(v); }}}
+      }}
   });
 
-  // ---- nota de validação
-  var v = D.validacao && D.validacao.length ? D.validacao[D.validacao.length - 1] : null;
-  if (v) {
-    document.getElementById('validacao-nota').textContent =
-      'Último trimestre conferido (' + v.trimestre + '): soma dos meses ' +
-      nf.format(v.soma_meses_transacoes_bi) + ' bi × trimestre ' +
-      nf.format(v.trimestre_transacoes_bi) + ' bi — diferença de ' +
-      nf.format(v.diferenca_relativa_pct) + '%.';
+  /* ---------- barras trimestrais ---------- */
+  var ini = T.labels.length - 8;
+  var nomes = ['Pix','Cartão de crédito','Cartão de débito','Boleto','TED'];
+  new Chart(document.getElementById('c-trim'), {
+    type:'bar',
+    data:{labels:T.labels.slice(ini),
+      datasets:nomes.map(function (n) {
+        return {label:n, data:serie(n).qtd.slice(ini), backgroundColor:COR[n],
+                borderRadius:2, borderSkipped:false, maxBarThickness:14};
+      })},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom', labels:{boxWidth:9, boxHeight:9, boxRadius:2, usePointStyle:false,
+                 padding:10, font:{size:10.5}}},
+        tooltip:{backgroundColor:'#fff', borderColor:'#dde3ec', borderWidth:1, titleColor:'#101828',
+          bodyColor:'#344054', padding:9, boxWidth:8, boxHeight:8,
+          callbacks:{label:function (c) { return ' ' + c.dataset.label + ': ' + nf2.format(c.parsed.y) + ' bi'; }}}},
+      scales:{
+        x:{grid:{display:false}, border:{display:false}, ticks:{color:'#98a2b3', maxRotation:0, font:{size:10}}},
+        y:{grid:{color:'#eef1f6'}, border:{display:false}, beginAtZero:true,
+           ticks:{color:'#98a2b3', callback:function (v) { return nf1.format(v); }}}
+      }}
+  });
+
+  /* ---------- tabela ---------- */
+  var tb = document.querySelector('#tabela tbody');
+  var iniT = T.labels.length - 6;
+  var html = '';
+  for (var i = iniT; i < T.labels.length; i++) {
+    html += '<tr><td>' + T.labels[i] + '</td>' +
+      '<td>' + nf2.format(pix.qtd[i]) + '</td>' +
+      '<td>' + nf2.format(pix.valor[i]) + '</td>' +
+      '<td>' + nf1.format(pix.share_qtd[i]) + '%</td>' +
+      '<td>' + nf2.format(pix.ticket[i]) + '</td></tr>';
   }
+  tb.innerHTML = html;
+
+  /* ---------- marcos ---------- */
+  var marcos = [
+    ['set/21', '<b>1 bilhão de Pix em um mês</b> pela primeira vez: 1,03 bilhão de transações.'],
+    ['2021Q2', '<b>Primeiro trimestre acima de R$ 1 trilhão</b> movimentados em Pix.'],
+    ['2021Q4', 'Pix passa o <b>cartão de crédito em quantidade</b> de transações, e não perde mais a posição.'],
+    ['2025Q1', 'Pix passa da <b>metade das transações</b> dos meios monitorados: 51,2%.'],
+    ['out/26', '<b>Maior mês da série</b>: 8,12 bilhões de transações e R$ 3,88 trilhão.']
+  ];
+  document.getElementById('marcos').innerHTML = marcos.map(function (m) {
+    return '<li><span class="when">' + m[0] + '</span><span class="what">' + m[1] + '</span></li>';
+  }).join('');
 })();
 </script>
 </body>
