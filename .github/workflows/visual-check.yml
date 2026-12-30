@@ -1,0 +1,27 @@
+name: Checagem visual
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir se o Chrome está disponível
+        run: google-chrome --version || chromium --version
+      - name: Rodar a checagem em desktop e celular
+        run: python3 tools/visual_check.py --widths 360,390,768,1280,1440 --screenshots out/visual
+      - name: Guardar os prints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: out/visual
+          if-no-files-found: ignore

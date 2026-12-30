@@ -1,0 +1,20 @@
+name: Checagem visual do site publicado
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 12 * * 1"
+
+jobs:
+  publicado:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir o dashboard no ar
+        run: |
+          python3 tools/visual_check.py \
+            --url https://pablopietro-data.github.io/pix-em-numeros/ \
+            --widths 390,1280
