@@ -6,95 +6,63 @@
 <title>Pix em Números — uso do Pix desde 2020 e comparativo com cartões, boleto e TED</title>
 <meta name="description" content="Dashboard com dados abertos do Banco Central: transações e valores do Pix mês a mês desde o lançamento, comparados com cartão de crédito, débito, boleto e TED.">
 <style>
-  :root {
-    --bg: #ffffff;
-    --bg-soft: #fafafa;
-    --card: #ffffff;
-    --card-2: #fafafa;
-    --line: #d9d9d9;
-    --text: #1c1c1c;
-    --muted: #5c5c5c;
-    --pix: #0f6b52;
-    --credito: #2f5f9e;
-    --debito: #9a6b12;
-    --boleto: #6a4b93;
-    --ted: #a33a32;
-    --link: #1d4e79;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.6;
-    font-size: 15px;
-  }
-  a { color: var(--link); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; }
-  header.hero { padding: 0 0 22px; border-bottom: 1px solid var(--line); }
-  .tag {
-    display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 10px; font-weight: 400;
-  }
-  h1 { font-size: 31px; line-height: 1.2; margin: 0 0 10px; font-weight: 600; letter-spacing: 0; }
-  h1 span { color: inherit; }
-  .sub { color: var(--muted); font-size: 16px; max-width: 760px; margin: 0 0 16px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 13px; }
-  .meta b { color: var(--text); font-weight: 600; }
-  h2 { font-size: 19px; margin: 0 0 6px; font-weight: 600; letter-spacing: 0; }
-  h2 .num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; margin-right: 8px; }
-  .sec { margin-top: 44px; }
-  .sec p.lead { color: var(--muted); margin: 0 0 18px; max-width: 820px; font-size: 14.5px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 22px; }
-  .kpi {
-    background: var(--card-2);
-    border: 1px solid var(--line); border-radius: 0; padding: 12px 14px;
-  }
-  .kpi .label { color: var(--muted); font-size: 12.5px; min-height: 32px; }
-  .kpi .valor { font-size: 21px; font-weight: 600; letter-spacing: 0; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-  .kpi .det { color: var(--muted); font-size: 12px; }
-  .kpi.destaque .valor { color: inherit; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 0;
-    padding: 14px 16px 8px; min-width: 0;
-  }
-  .card h3 { font-size: 14.5px; margin: 0 0 2px; font-weight: 600; }
-  .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
-  .chart-box { position: relative; height: 300px; }
-  .chart-box.tall { height: 340px; }
-  .nota { color: var(--muted); font-size: 12px; margin: 6px 2px; }
-  ul.dest { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
-  ul.dest li {
-    background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid #b3b3b3;
-    border-radius: 0; padding: 10px 14px;
-  }
-  ul.dest strong { display: block; font-size: 13.5px; margin-bottom: 2px; font-weight: 600; }
-  ul.dest span { color: var(--muted); font-size: 13px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
-  .tabs button {
-    background: #ffffff; color: var(--muted); border: 1px solid var(--line);
-    padding: 6px 12px; border-radius: 0; font-size: 13px; cursor: pointer; font-family: inherit;
-  }
-  .tabs button.on { color: #ffffff; background: #2b2b2b; border-color: #2b2b2b; font-weight: 500; }
-  .tabela-scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; color: var(--text); }
-  thead th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
-  tbody tr:hover { background: #f6f6f6; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
-  .metodo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-  .metodo > div { background: var(--card-2); border: 1px solid var(--line); border-radius: 0; padding: 12px 14px; }
-  .metodo h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
-  .metodo p, .metodo li { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
-  .metodo ul { margin: 0; padding-left: 18px; }
-  code { background: #f0f0f0; padding: 1px 5px; border-radius: 0; font-size: 12px; }
-  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-  footer a { color: var(--link); text-decoration: none; }
-  .badge-selo { color: var(--muted); font-size: 12px; }
+  :root{--ink:#111111;--muted:#6b6b6b;--rule:#e2e2e2;--accent:#0f3d3e;
+        --pix:#0f6b52;--credito:#2f5f9e;--debito:#9a6b12;--boleto:#6a4b93;--ted:#a33a32;}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;color:var(--ink)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6}
+  a{color:var(--accent);text-decoration:none;border-bottom:2px solid rgba(15,61,62,.25)}
+  .wrap{max-width:1140px;margin:0 auto;padding:64px 28px 96px}
+  header.hero{padding:0 0 30px;border-bottom:4px solid var(--ink)}
+  .tag{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:18px;font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,6vw,66px);line-height:1.02;margin:0 0 16px;font-weight:400;letter-spacing:-.02em}
+  h1 span{color:inherit;font-style:italic}
+  .sub{color:#3a3a3a;font-size:19px;max-width:760px;margin:0 0 20px;line-height:1.55}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:700}
+  .badge-selo{text-transform:none;letter-spacing:0;font-style:italic}
+  h2{font-family:Georgia,serif;font-size:30px;margin:0 0 10px;font-weight:400;letter-spacing:-.01em}
+  h2 .num{display:block;font-family:-apple-system,"Segoe UI",Arial,sans-serif;font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:6px;font-weight:700}
+  .sec{margin-top:64px;padding-top:26px;border-top:1px solid var(--rule)}
+  .sec p.lead{color:#3a3a3a;margin:0 0 26px;max-width:780px;font-size:17px}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin:34px 0 0}
+  .kpi{background:none;border:0;border-top:3px solid var(--ink);border-radius:0;padding:12px 0 0;grid-column:span 2}
+  .kpi:first-child,.kpi:nth-child(2){grid-column:span 3}
+  .kpi .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);min-height:0}
+  .kpi .valor{font-family:Georgia,serif;font-size:26px;font-weight:400;margin:6px 0 2px;letter-spacing:-.01em}
+  .kpi:first-child .valor,.kpi:nth-child(2) .valor{font-size:52px;line-height:1;margin:10px 0 6px}
+  .kpi .det{font-size:12px;color:var(--muted)}
+  .kpi.destaque .valor{color:inherit}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px 34px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.kpi,.kpi:first-child,.kpi:nth-child(2){grid-column:span 1}}
+  .card{background:none;border:0;border-radius:0;padding:0;min-width:0}
+  .card h3{font-family:Georgia,serif;font-size:19px;margin:0 0 2px;font-weight:400}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  .chart-box{position:relative;height:320px;border-top:1px solid var(--rule);padding-top:14px}
+  .chart-box.tall{height:360px}
+  .nota{color:var(--muted);font-size:12.5px;margin:8px 0}
+  ul.dest{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  ul.dest li{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0}
+  ul.dest strong{display:block;font-family:Georgia,serif;font-size:17px;font-weight:400;margin-bottom:3px}
+  ul.dest span{color:#3a3a3a;font-size:14px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+  .tabs button{background:none;border:1px solid var(--ink);border-radius:0;padding:6px 14px;font-size:12px;cursor:pointer;color:var(--ink);font-family:inherit;text-transform:uppercase;letter-spacing:.06em}
+  .tabs button.on{background:var(--ink);color:#fff;font-weight:600}
+  .tabela-scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 12px 10px 0;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  thead th{color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--ink)}
+  tbody tr:hover{background:#fafafa}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+  .metodo{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .metodo>div{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;padding:16px 0}
+  .metodo h4{margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+  .metodo p,.metodo li{color:#3a3a3a;font-size:14px;margin:0 0 6px}
+  .metodo ul{margin:0;padding-left:18px}
+  code{background:#f1f1f1;padding:1px 4px;font-size:12.5px}
+  footer{margin-top:70px;padding-top:20px;border-top:4px solid var(--ink);color:var(--muted);font-size:12.5px}
+  footer a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -306,18 +274,18 @@
   });
 
   // ---- Chart.js defaults
-  Chart.defaults.color = '#5c5c5c';
+  Chart.defaults.color = '#93a2b1';
   Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
   Chart.defaults.font.size = 11;
-  var grid = { color: '#e6e6e6' };
+  var grid = { color: 'rgba(255,255,255,.06)' };
   var baseScales = {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 12, maxRotation: 0 } },
     y: { grid: grid, border: { display: false }, ticks: { callback: function (v) { return nf1.format(v); } } }
   };
   var legendOpts = { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 14 } };
   var tooltipOpts = {
-    backgroundColor: '#ffffff', borderColor: '#cfcfcf', borderWidth: 1,
-    titleColor: '#1c1c1c', bodyColor: '#5c5c5c', padding: 10, displayColors: true, boxPadding: 4
+    backgroundColor: 'rgba(8,12,17,.95)', borderColor: '#1d2a36', borderWidth: 1,
+    titleColor: '#e8eef5', bodyColor: '#c9d5e1', padding: 10, displayColors: true, boxPadding: 4
   };
 
   function lineChart(id, labels, series, opts) {
@@ -383,7 +351,7 @@
   (function () {
     var ctx = document.getElementById('c-pix-qtd').getContext('2d');
     var g = ctx.createLinearGradient(0, 0, 0, 320);
-    g.addColorStop(0, 'rgba(15,107,82,.20)');
+    g.addColorStop(0, 'rgba(46,230,168,.35)');
     g.addColorStop(1, 'rgba(46,230,168,0)');
     new Chart(ctx, {
       type: 'line',
@@ -391,7 +359,7 @@
         labels: D.mensal.labels,
         datasets: [{
           label: 'Pix', data: D.mensal.pix_transacoes_bi,
-          borderColor: '#0f6b52', backgroundColor: g, borderWidth: 2.4,
+          borderColor: '#2ee6a8', backgroundColor: g, borderWidth: 2.4,
           pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
         }]
       },
@@ -413,7 +381,7 @@
   (function () {
     var ctx = document.getElementById('c-pix-valor').getContext('2d');
     var g = ctx.createLinearGradient(0, 0, 0, 320);
-    g.addColorStop(0, 'rgba(47,95,158,.18)');
+    g.addColorStop(0, 'rgba(110,168,254,.30)');
     g.addColorStop(1, 'rgba(110,168,254,0)');
     new Chart(ctx, {
       type: 'line',
@@ -421,7 +389,7 @@
         labels: D.mensal.labels,
         datasets: [{
           label: 'Pix', data: D.mensal.pix_valor_tri,
-          borderColor: '#2f5f9e', backgroundColor: g, borderWidth: 2.4,
+          borderColor: '#6ea8fe', backgroundColor: g, borderWidth: 2.4,
           pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: true
         }]
       },
@@ -461,7 +429,7 @@
 
   // ---- tabela
   var T = D.tabela;
-  var CORES = { 'Pix': '#0f6b52', 'Cartão de crédito': '#2f5f9e', 'Cartão de débito': '#9a6b12', 'Boleto': '#6a4b93', 'TED': '#a33a32' };
+  var CORES = { 'Pix': '#2ee6a8', 'Cartão de crédito': '#6ea8fe', 'Cartão de débito': '#ffb454', 'Boleto': '#c792ea', 'TED': '#ff7b72' };
   var NOTAS = {
     qtd: 'Transações por trimestre, em bilhões. Fonte: BCB, série trimestral de meios de pagamento.',
     valor: 'Valor movimentado por trimestre, em R$ trilhões.',
@@ -476,7 +444,7 @@
     tb.innerHTML = '';
     T.linhas.forEach(function (linha) {
       var tr = document.createElement('tr');
-      var cor = CORES[linha.nome] || '#5c5c5c';
+      var cor = CORES[linha.nome] || '#93a2b1';
       var html = '<td><span class="dot" style="background:' + cor + '"></span>' + linha.nome + '</td>';
       linha[metrica].forEach(function (v) {
         var txt = metrica === 'share_qtd' ? (v === null ? '—' : nf1.format(v) + '%')
