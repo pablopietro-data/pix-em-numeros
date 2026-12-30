@@ -417,30 +417,32 @@
 
     var CURTO = {'Pix':'Pix','Cartão de crédito':'Crédito','Cartão de débito':'Débito',
                  'Boleto':'Boleto','TED':'TED','Demais meios':'Demais meios'};
-    var html = '';
+    var ABREV = {'Crédito':'Créd','Débito':'Déb','Boleto':'Bol','Demais meios':'Demais'};
+    var rects = '', textos = '';
     out.forEach(function (r) {
       var x = r.x + GAP / 2, y = r.y + GAP / 2, w = Math.max(0, r.w - GAP), h = Math.max(0, r.h - GAP);
-      html += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) +
-              '" height="' + h.toFixed(1) + '" rx="3" fill="' + r.d.cor + '"/>';
+      rects += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) +
+               '" height="' + h.toFixed(1) + '" rx="3" fill="' + r.d.cor + '"/>';
       var claro = !!r.d.claro;
       var nome = CURTO[r.d.nome] || r.d.nome;
       var corT = claro ? '#475467' : '#ffffff';
       var corV = claro ? '#667085' : 'rgba(255,255,255,.86)';
-      var cabe = w >= nome.length * 6.3 + 14;
+      if (nome.length * 6.3 + 18 > w) nome = ABREV[nome] || nome;
+      var cabe = nome.length * 6.3 + 14 <= w;
       if (cabe && h > 22) {
-        html += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 17).toFixed(1) +
+        textos += '<text x="' + (x + 7).toFixed(1) + '" y="' + (y + 17).toFixed(1) +
                 '" fill="' + corT + '" font-size="11.5" font-weight="650">' + nome + '</text>';
-        if (h > 40) {
-          html += '<text x="' + (x + 8).toFixed(1) + '" y="' + (y + 33).toFixed(1) +
+        if (h > 40 && nf2.format(r.d.v).length * 6.1 + 14 <= w) {
+          textos += '<text x="' + (x + 7).toFixed(1) + '" y="' + (y + 33).toFixed(1) +
                   '" fill="' + corV + '" font-size="11">' + nf2.format(r.d.v) + ' bi</text>';
         }
       } else if (h > 22) {
-        html += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2).toFixed(1) +
+        textos += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2).toFixed(1) +
                 '" fill="' + corT + '" font-size="10.5" font-weight="650" text-anchor="middle">' +
-                (CURTO[r.d.nome] || r.d.nome) + '</text>';
+                (ABREV[CURTO[r.d.nome]] || CURTO[r.d.nome] || r.d.nome) + '</text>';
       }
     });
-    svgEl.innerHTML = html;
+    svgEl.innerHTML = rects + textos;
   })();
 
   /* ---------- gráfico mensal ---------- */
